@@ -37,3 +37,7 @@ Per ulteriori informazioni, consulta il [sito ufficiale di Kodi](https://kodi.tv
 ![Percorso di assistenza](images/test-percorso.svg)
 
 [Torna alla Home](index.md){ .md-button }
+
+## Download di prova
+
+<a href="https://github.com/campipaolo/Sync/releases/download/files/prova-sync.txt" target="_blank">Scarica il file di prova</a>
