@@ -61,7 +61,7 @@
 
 ??? info "14) Come posso sapere su quale canale viene trasmesso un evento live"
     **Motivo:** L'addon non prevede EPG degli eventi live  
-    **Soluzione:**  Il sito https://www.livesoccertv.com/it/schedules/ e informa su quali canali **italiani e stranieri** viene trasmesso l'evento live di interesse: *non fissarsi* sul solo contenuto con *commento in italiano*, i canali *stranieri* spesso offrono *maggiore qualità e stabilità*
+    **Soluzione:**  Il sito [Live Soccer TV](https://www.livesoccertv.com/it/schedules/){ target="_blank" } e informa su quali canali **italiani e stranieri** viene trasmesso l'evento live di interesse: *non fissarsi* sul solo contenuto con *commento in italiano*, i canali *stranieri* spesso offrono *maggiore qualità e stabilità*
 
 ??? info "15) Quando accedo a Mandrakodi / o in  una sezione,  la schermata è vuota con ".." sullo schermo"
     **Motivo:** E' attivo il filtro "Già Visti" [(Foto)](../images/prova2.png){ target="_blank" }<br>    **Soluzione:**  Con telecomando spostarsi a sinistra / su Smarthpne & Tablet spostarsi sulla sinistra, appare menù "Opzioni visualizzazioni", cliccare su "Già Visti" e scorrere fino a "Tutto"  [(Foto)](../images/provat1.png){ target="_blank" }
