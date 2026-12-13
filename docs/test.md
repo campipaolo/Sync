@@ -1,0 +1,33 @@
+# Kodi non si avvia: cosa fare?
+
+!!! tip "A cosa serve questa guida"
+    Questa guida aiuta a individuare
+    i problemi di avvio di Kodi.
+
+!!! warning "Attenzione"
+    Non disinstallare Kodi prima di aver
+    verificato la causa del problema.
+
+!!! important "Controlli da effettuare"
+    1. Riavvia il dispositivo.
+    2. Avvia nuovamente Kodi.
+    3. Verifica se il problema persiste.
+
+??? info "Perché Kodi non si avvia?"
+    Le cause possono essere diverse:
+
+    - Memoria insufficiente.
+    - Componenti aggiuntivi incompatibili.
+    - File danneggiati.
+
+<span id="assistenza"></span>
+
+## Richiedere assistenza
+
+Se Kodi continua a non avviarsi, richiedi assistenza.
+
+[Vai alla sezione assistenza](#assistenza)
+
+[Vai alla sezione assistenza](#assistenza){ .md-button }
+
+![Percorso di assistenza](images/test-percorso.svg)
