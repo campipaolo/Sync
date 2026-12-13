@@ -26,6 +26,10 @@
 
 Se Kodi continua a non avviarsi, richiedi assistenza.
 
+Prima di chiedere aiuto, consulta lo [schema di assistenza](images/test-percorso.svg).
+
+Per ulteriori informazioni, consulta il [sito ufficiale di Kodi](https://kodi.tv/).
+
 [Vai alla sezione assistenza](#assistenza){ .md-button }
 
 [Torna alla Home](index.md){ .md-button }
