@@ -16,6 +16,20 @@
    Mx Player [Tv/Chiavette/Box/Firestick](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/mx-player-32bit.apk) (Android)<br>    Mx Player [Smartphone/Tablet](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/mx-player-64bit.apk) (Android)<br>    Wuffy Player [Tv/Chiavette/Box/Firestick](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/wuffy-player-32bit.apk) (Android)<br>    Wuffy Player [Smartphone/Tablet](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/wuffy-player-64bit.apk
 ​    ) (Android)<br>    Ace (Android/Windows/Linux) [(Guida installazione)](../guide/acestream.md/)
 
+!!! success "Operazione completata"
+    **Windows/macOS/Linux/Android/iOS/Chiavette/Tv/Box/Firestick**
+
+    * Installare "Localsend" su **entrambi** i dispositivi "mittente" e "ricevente"
+    * <a href="https://localsend.org/it/download" target="_blank">Loalsend</a>  Windows/macOS/Linux/Android/iOS/Chiavette/Tv/Box/Firestick<br>
+    * Firestick con **Fire OS 5.x.x.x**: [LocalSend Android 5](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/LocalSend_1_8_0_Android5.apk)<br>
+    * Avviare Localsend **prima** sul dispositivo "ricevente" e **poi** su quello "mittente"
+    * Sul dispositivo "mittente" premere "Invia" e poi "File" 
+    * Selezionare files da inviare
+    * Selezionare dispositivo "ricevente"
+    * Sul dispositivo "ricevente" dare conferma per ricevere  
+    * N.B.: la cartella "**Download**" è quella di default per la ricezione dei files
+    * Sul dispositivo "ricevente" in alto a destra l'icona a fianco alla “i” elenca la cronologia
+
 ??? info "Impostare Players Esterni su Android Smartphone/Tablet/Chiavette/Tv/Box/Firestick"
     **Avviare Kodi**
 
