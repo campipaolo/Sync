@@ -99,6 +99,10 @@
 
 /* 05. Avvisi e dettagli. Conservare le icone e le frecce di Material. */
 .md-typeset :is(.admonition,details) {
+  box-sizing: border-box;
+  width: 100%;
+  margin-inline: 0;
+  overflow-wrap: anywhere;
   font-size: .8rem;
   border-radius: .42rem;
 }
@@ -174,4 +178,25 @@
 @media (prefers-reduced-motion: reduce) {
   .md-typeset a.md-button,
   .md-typeset table:not([class]) tr { transition: none; }
+}
+
+/* 09. Margini esterni sulla griglia, articolo a tutta colonna. */
+.md-main__inner.md-grid {
+  max-width: none;
+  padding-inline: .8rem;
+}
+.md-main .md-main__inner.md-grid > .md-content > .md-content__inner {
+  margin-inline: 0;
+}
+
+/* Non riservare spazio a un indice vuoto o a una sezione senza voci attive. */
+@media screen and (min-width: 60em) {
+  .md-main__inner .md-sidebar--secondary:not(:has(.md-nav__link)) {
+    display: none;
+  }
+}
+@media screen and (min-width: 76.25em) {
+  .md-main__inner .md-sidebar--primary:has(.md-nav--lifted):not(:has(.md-nav__item--active)) {
+    display: none;
+  }
 }
