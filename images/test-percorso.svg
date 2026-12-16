@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="160" viewBox="0 0 900 160" role="img" aria-labelledby="title">
+<title id="title">Controlla, annota, chiedi assistenza</title>
+<rect width="900" height="160" rx="18" fill="#eef3f8"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" fill="#18334a">
+<g fill="#fff" stroke="#b6cadd" stroke-width="2"><rect x="20" y="23" width="250" height="114" rx="12"/><rect x="325" y="23" width="250" height="114" rx="12"/><rect x="630" y="23" width="250" height="114" rx="12"/></g>
+<g font-size="24" font-weight="bold"><text x="145" y="69">1. CONTROLLA</text><text x="450" y="69">2. ANNOTA</text><text x="755" y="69">3. CHIEDI AIUTO</text></g>
+<g font-size="17"><text x="145" y="101">Riproduci il problema</text><text x="450" y="101">Raccogli i dati</text><text x="755" y="101">Invia una descrizione</text></g>
+<g fill="none" stroke="#3669a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M282 80h30m-10 -10 10 10 -10 10"/><path d="M587 80h30m-10 -10 10 10 -10 10"/></g>
+</g></svg>
