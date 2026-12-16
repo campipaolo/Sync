@@ -39,7 +39,7 @@
 
 ------
 
-!!! success "Fase 3 - Localsend"
+!!! important "Fase 3 - Localsend"
     **Inviare** file ".conf" a Chiavette/Tv/Box/Firestick (ed eventuale Apk Wireguard per Firestick)
 
 ??? info "Localsend"
