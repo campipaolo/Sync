@@ -16,7 +16,7 @@
    Mx Player [Tv/Chiavette/Box/Firestick](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/mx-player-32bit.apk) (Android)<br>    Mx Player [Smartphone/Tablet](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/mx-player-64bit.apk) (Android)<br>    Wuffy Player [Tv/Chiavette/Box/Firestick](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/wuffy-player-32bit.apk) (Android)<br>    Wuffy Player [Smartphone/Tablet](https://github.com/campipaolo/Mandrakodi-Wiki/releases/download/Files/wuffy-player-64bit.apk
 ​    ) (Android)<br>    Ace (Android/Windows/Linux) [(Guida installazione)](../guide/acestream.md/)
 
-!!! success "Operazione completata"
+!!! important "Localsend (invio apk a dispositivo no touch)"
     **Windows/macOS/Linux/Android/iOS/Chiavette/Tv/Box/Firestick**
 
     * Installare "Localsend" su **entrambi** i dispositivi "mittente" e "ricevente"
@@ -57,7 +57,7 @@
 
 ------
 
-!!! important "Flussi MPD"
+!!! success "Flussi MPD"
     I link MDP sfruttano la libreria di kodi "**inputstream-adaptive**" che *regola automaticamente* la risoluzione video del flusso a seconda della propria connessione e del dispositivo <br> E' possibile sia impostare dei valori min/max sia **selezionare** una **risoluzione video** a piacimento tra quelle disponibili per ogni flusso video 
 
 ??? info "Impostazioni Flussi MPD"
@@ -70,12 +70,12 @@
     * Risoluzione massima per video DRM:  "1080p"
     * Premere "OK" per confermare [(Foto)](../images/kodi_inputstream_adaptive.png){ target="_blank" }
 
-!!! warning "Come cambiare risoluzione video"
+!!! important "Come cambiare risoluzione video"
     Mentre si è in *play*, tasto centrale del telecomando o toccare touch smartphone <br> In basso a destra icona a forma di ingranaggio, "impostazioni video", "traccia video' <br> Si apre finestra con **elenco** delle varie **risoluzioni video disponibili** da poter selezionare
 
 ------
 
-!!! important "Flussi DaddyLive"
+!!! success "Flussi DaddyLive"
     I canali **DaddyLive**, utilizzano il plugin **inputstream.ffmpegdirect**.
     Questo plugin, di default, utilizza la funzione **TimeShift** per permettere il **riavvolgimento** della live<br>  Per farlo, salva dei file nella cartella di Kodi che vengono cancellati quando si ferma il video. <br>  Su device con poca memoria (esempio la FireStick), può creare problemi 
 
@@ -91,7 +91,7 @@
 
 ------
 
-!!! important "Buffer/Cache"
+!!! success "Buffer/Cache"
     Kodi ha un suo sistema interno per gestire **cache con modalità buffer** per impostare una dimensione memoria per varie tipologie di flussi online/locali
 
 ??? info "Impostazioni Buffer/Cache"
@@ -107,7 +107,7 @@
 
 
 
-!!! warning "Attenzione"
+!!! danger "Attenzione"
     Si ricorda che, in ogni caso, **quando il server della fonte è sovraccarico il buffering persiste comunque**
 
 

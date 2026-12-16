@@ -15,12 +15,12 @@ Se la pagina non si apre, o se vi compare la scritta che il sito è sotto seques
 ❓ Come posso RISOLVERE?
 Basta **cambiare** server DNS, impostandone uno che non oscura
 
-!!! warning "DNS: obbligatori al giorno d'oggi!"
+!!! danger "DNS: obbligatori al giorno d'oggi!"
     Mandrakodi, come anche altri addon, non fa altro che visitare i vari siti per estrapolarne il contenuto, anch'esso **senza** aver impostato i **DNS**, **non** sarà in grado di **raggiungere** i vari **siti** delle porprie fonti web
 
 ------
 
-!!! important "DNS suggeriti"    
+!!! success "DNS suggeriti"
     <span id="dns"></span>Di seguito elenco DNS suggeriti per rete **fissa** e **mobile**
 
 ??? info "DNS rete fissa"
@@ -53,7 +53,7 @@ Basta **cambiare** server DNS, impostandone uno che non oscura
 
 ------
 
-!!! important "Guide per router di rete fissa"
+!!! success "Guide per router di rete fissa"
     Di seguito guide per impostare i DNS sui router dei principali Internet Service Provider Italiani (menù/voci **potrebbero variare leggermente** a seconda del modello e del firmware cambiato nel tempo)
 
 ??? info "Vodafone"
@@ -203,7 +203,7 @@ Basta **cambiare** server DNS, impostandone uno che non oscura
 
 ------
 
-!!! important "DNS su singolo dipositivo"
+!!! success "DNS su singolo dipositivo"
     <span id="dnsdispositivo"></span>Di seguito guide per impostare i DNS sui **singolo dispositivo** ove router non disponga di opzione per inserirli al suo interno e per connessioni di rete mobile/hotspot 
 
 ??? info "Android Smartphone/Tablet (a seconda della marca e del modello, alcuni passaggi potrebbero essere diversi)"
@@ -265,5 +265,5 @@ Basta **cambiare** server DNS, impostandone uno che non oscura
     * Selezionare “Nome host del provider DNS Privato”
     * Inserire DNS per rete mobile
 
-
-
+!!! important "EXTRA - Alternativa Dns Changer per Firestick"
+    FireDns è un'app Open Source e gratuita per cambiare i Dns su Firestick.

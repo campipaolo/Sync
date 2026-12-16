@@ -5,12 +5,12 @@
 !!! tip "WARP"
     I links con dicitura "**WARP**" *esigono* l'utilizzo di Software/App  <br>    - **Warp** è per *Pc Windows/macOS/Linux & Smartphone-Tablet Android/iOS*, **non richiede** alcuna configurazione <a href="https://one.one.one.one/" target="_blank">(*si installa da qui*)</a><br>    - **Wireguard** è per *Chiavette/Tv/Box/Firestick*, **necessita** del file ".conf" per funzionare correttamente (di seguito passaggi per configurazione e installazione) 
 
-!!! warning "Attenzione"
+!!! danger "Attenzione"
     File ".conf" è utilizzabile su *più dispositivi contemporaneamente* da stessa rete e tra reti diverse <br> **Sconsigliamo** di **condividere** il proprio file .conf **con più utenti**, ad esagerare finisce che Cloudlfare poi impone un   file diverso per ogni dispositivo e pure per ogni tipologia di rete....<br> N.B.: con Warp/Wireguard **la velocità si abbassa inevitabilmente**, con dispositivi poco performanti si consiglia di abbassare la risoluzione video  tramite "inputstream-adaptive" come da [impostazioni consigliate](kodi_settings.md)
 
 ------
 
-!!! important "Fase 1 - creare file configurazione per Wireguard"
+!!! success "Fase 1 - creare file configurazione per Wireguard"
     Creare file ".conf" **senza scadenza** da utilizzare in Wireguard su Chiavette/Tv/Box/Firestick
 
 ??? info "Web Config Generator + Web Convertitore per Wireguard"
@@ -27,7 +27,7 @@
 
 ------
 
-!!! important "Fase 2 - Wireguard per Chiavette/Tv/Box/Firestick"
+!!! success "Fase 2 - Wireguard per Chiavette/Tv/Box/Firestick"
     Play Store Chiavette/Tv/Box - Apk **Firestick** 
 
 ??? info "Wireguard"
@@ -39,7 +39,7 @@
 
 ------
 
-!!! important "Fase 3 - Localsend"
+!!! success "Fase 3 - Localsend"
     **Inviare** file ".conf" a Chiavette/Tv/Box/Firestick (ed eventuale Apk Wireguard per Firestick)
 
 ??? info "Localsend"
@@ -58,7 +58,7 @@
 
 ------
 
-!!! important "Fase 4 - Installare Wireguard  su  Firestick"
+!!! success "Fase 4 - Installare Wireguard  su  Firestick"
     **Installazione** Wireguard su **Firestick**
 
 ??? info "Wireguard su Firestick"
@@ -73,7 +73,7 @@
 
 ------
 
-!!! important " Fase 5 - Configurare Wireguard"
+!!! success "Fase 5 - Configurare Wireguard"
     **Impostare** Wireguard su Chiavette/Tv/Box/Firestick
 
 ??? info "Wireguard"
@@ -91,7 +91,7 @@
 
 ------
 
-!!! important " EXTRA - WG Tunnel (sempre con file ".conf")"
+!!! important "EXTRA - WG Tunnel per PC desktop, Android e Firestick (sempre con file ".conf")"
     Installare **alternativa** "WG Tunnel" su Windows/Linux/Android/Chiavette/Tv/Box/Firestick
 
 ??? info "WG Tunnel"

@@ -2,7 +2,7 @@
 
 ------
 
-!!! warning "Gruppo Telegram: regolamento"
+!!! danger "Gruppo Telegram: regolamento"
     <span id="regole"></span>
 
     * In telegram impostare **nome utente** (non monosillabi tipo "." e simili) e **foto profilo** (anche generica, *non monocromatica*) "*visibile a tutti*" nelle impostazioni della privacy
@@ -16,10 +16,10 @@
     Si potrà rientrare, ma **dopo 3 espulsioni**, è automatico il **BAN**
 
 
-!!! tip "Gruppo Telegram: richiedere assistenza"
+!!! success "Gruppo Telegram: richiedere assistenza"
      **Prima** di scrivere nel gruppo, **leggere** tutta la sezione [**guide**](../guide/tutorials/) e la sezione [**FAQ**](../faq/faq/). <br> Per segnalare eventuali errori o malfunzionamenti, è **obbligatorio indicare** quanto sotto richiesto.<br> **N.B.:** *Qualunque messaggio che non contenga queste informazioni* sarà **eliminato**, *chi persevera verrà *espulso dal gruppo<br> Si potrà rientrare, ma **dopo 3 espulsioni**, è automatico il **BAN**
 
-!!! important "Come richiedere assistenza"
+!!! warning "Come richiedere assistenza"
     <span id="info"></span>**Informazioni obbligatorie** per una *corretta richiesta* di assistenza / segnalazione
 
 ??? info "Info obbligatorie per assistenza"
@@ -36,7 +36,7 @@
 
 ------
 
-!!! important "Invio File Log"
+!!! success "Invio File Log"
     <span id="log"></span>Qualora in chat venga richiesto di fornire un "**Log**" seguire le seguenti indicazioni  
 
 ??? info "Invio Log"
