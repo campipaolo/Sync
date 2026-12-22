@@ -1,0 +1,83 @@
+REPO="campipaolo/Sync" TAG="Kodi_21_3" DRY_RUN=1 bash - <<'EOF'
+set -euo pipefail
+
+python3 - <<'PY'
+import json, os, re, subprocess
+
+repo = os.environ["REPO"]
+tag = os.environ["TAG"]
+dry_run = os.environ.get("DRY_RUN", "0") == "1"
+
+raw = subprocess.check_output(
+    ["gh", "release", "view", tag, "--repo", repo, "--json", "assets", "--jq", "[.assets[].name]"],
+    text=True,
+)
+assets = json.loads(raw)
+
+ALIASES = {
+    "android-armv7": "android-armv7",
+    "android-armv7a": "android-armv7",
+    "android-armeabi-v7a": "android-armv7",
+    "armv7a": "android-armv7",
+    "android-aarch64": "android-aarch64",
+    "android-arm64-v8a": "android-aarch64",
+    "android-armv8a": "android-aarch64",
+    "armv8a": "android-aarch64",
+    "macos-x86_64": "osx-x86_64",
+    "darwin-x86_64": "osx-x86_64",
+    "osx-x86_64": "osx-x86_64",
+    "macos-arm64": "osx-arm64",
+    "darwin-arm64": "osx-arm64",
+    "osx-arm64": "osx-arm64",
+    "windows-x64": "windows-x86_64",
+    "win64-x86_64": "windows-x86_64",
+    "windows-x86_64": "windows-x86_64",
+    "linux-x64": "linux-x86_64",
+    "linux-x86_64": "linux-x86_64",
+}
+
+def split_asset(name: str):
+    base = name[:-4] if name.endswith(".zip") else name
+    addon = base.split("-", 1)[0]
+    if "+" in base:
+        ver_part, plat = base.split("+", 1)
+        ver = ver_part.split("-", 1)[1] if "-" in ver_part else ""
+        plat_norm = ALIASES.get(plat.lower(), plat.lower())
+        key = f"{addon}+{plat_norm}"
+    else:
+        ver = base.split("-", 1)[1] if "-" in base else ""
+        key = addon
+    return key, ver
+
+def ver_key(ver: str):
+    parts = re.split(r"[.+_-]", ver)
+    out = []
+    for p in parts:
+        if not p:
+            continue
+        out.append((0, int(p)) if p.isdigit() else (1, p))
+    return tuple(out)
+
+groups = {}
+for name in assets:
+    key, ver = split_asset(name)
+    groups.setdefault(key, []).append((ver_key(ver), name))
+
+to_keep = []
+to_delete = []
+for key, items in sorted(groups.items()):
+    items.sort(key=lambda x: x[0])
+    keep_name = items[-1][1]
+    to_keep.append((key, keep_name))
+    for _, old_name in items[:-1]:
+        to_delete.append((key, old_name))
+
+print(f"Repo: {repo} | Release: {tag} | Totale: {len(assets)} | Da tenere: {len(to_keep)} | Da rimuovere: {len(to_delete)}")
+for key, keep_name in to_keep:
+    print(f"  [KEEP] ({key}) {keep_name}")
+for key, old_name in to_delete:
+    print(f"  [DEL]  ({key}) {old_name}")
+    if not dry_run:
+        subprocess.run(["gh", "release", "delete-asset", tag, old_name, "--repo", repo, "--yes"], check=True)
+PY
+EOF
