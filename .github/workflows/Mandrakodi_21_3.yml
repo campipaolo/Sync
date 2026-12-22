@@ -1,83 +1,130 @@
-REPO="campipaolo/Sync" TAG="Kodi_21_3" DRY_RUN=1 bash - <<'EOF'
-set -euo pipefail
+name: Cleanup Kodi_21_3 Release Assets
 
-python3 - <<'PY'
-import json, os, re, subprocess
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Solo simulazione (1 = non cancella, 0 = cancella)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "0"
 
-repo = os.environ["REPO"]
-tag = os.environ["TAG"]
-dry_run = os.environ.get("DRY_RUN", "0") == "1"
+permissions:
+  contents: write
 
-raw = subprocess.check_output(
-    ["gh", "release", "view", tag, "--repo", repo, "--json", "assets", "--jq", "[.assets[].name]"],
-    text=True,
-)
-assets = json.loads(raw)
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      REPO: campipaolo/Sync
+      TAG: Kodi_21_3
+      DRY_RUN: ${{ inputs.dry_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Pulisci asset vecchi della release
+        shell: bash
+        run: |
+          set -euo pipefail
 
-ALIASES = {
-    "android-armv7": "android-armv7",
-    "android-armv7a": "android-armv7",
-    "android-armeabi-v7a": "android-armv7",
-    "armv7a": "android-armv7",
-    "android-aarch64": "android-aarch64",
-    "android-arm64-v8a": "android-aarch64",
-    "android-armv8a": "android-aarch64",
-    "armv8a": "android-aarch64",
-    "macos-x86_64": "osx-x86_64",
-    "darwin-x86_64": "osx-x86_64",
-    "osx-x86_64": "osx-x86_64",
-    "macos-arm64": "osx-arm64",
-    "darwin-arm64": "osx-arm64",
-    "osx-arm64": "osx-arm64",
-    "windows-x64": "windows-x86_64",
-    "win64-x86_64": "windows-x86_64",
-    "windows-x86_64": "windows-x86_64",
-    "linux-x64": "linux-x86_64",
-    "linux-x86_64": "linux-x86_64",
-}
+          python3 - <<'PY'
+          import json, os, re, subprocess
 
-def split_asset(name: str):
-    base = name[:-4] if name.endswith(".zip") else name
-    addon = base.split("-", 1)[0]
-    if "+" in base:
-        ver_part, plat = base.split("+", 1)
-        ver = ver_part.split("-", 1)[1] if "-" in ver_part else ""
-        plat_norm = ALIASES.get(plat.lower(), plat.lower())
-        key = f"{addon}+{plat_norm}"
-    else:
-        ver = base.split("-", 1)[1] if "-" in base else ""
-        key = addon
-    return key, ver
+          repo = os.environ["REPO"]
+          tag = os.environ["TAG"]
+          dry_run = os.environ.get("DRY_RUN", "1") == "1"
 
-def ver_key(ver: str):
-    parts = re.split(r"[.+_-]", ver)
-    out = []
-    for p in parts:
-        if not p:
-            continue
-        out.append((0, int(p)) if p.isdigit() else (1, p))
-    return tuple(out)
+          raw = subprocess.check_output(
+              ["gh", "release", "view", tag, "--repo", repo, "--json", "assets", "--jq", "[.assets[].name]"],
+              text=True,
+          )
+          assets = json.loads(raw)
 
-groups = {}
-for name in assets:
-    key, ver = split_asset(name)
-    groups.setdefault(key, []).append((ver_key(ver), name))
+          ALIASES = {
+              "android-armv7": "android-armv7",
+              "android-armv7a": "android-armv7",
+              "android-armeabi-v7a": "android-armv7",
+              "armv7a": "android-armv7",
+              "android-aarch64": "android-aarch64",
+              "android-arm64-v8a": "android-aarch64",
+              "android-armv8a": "android-aarch64",
+              "armv8a": "android-aarch64",
+              "macos-x86_64": "osx-x86_64",
+              "darwin-x86_64": "osx-x86_64",
+              "osx-x86_64": "osx-x86_64",
+              "macos-arm64": "osx-arm64",
+              "darwin-arm64": "osx-arm64",
+              "osx-arm64": "osx-arm64",
+              "windows-x64": "windows-x86_64",
+              "win64-x86_64": "windows-x86_64",
+              "windows-x86_64": "windows-x86_64",
+              "linux-x64": "linux-x86_64",
+              "linux-x64_64": "linux-x86_64",
+              "linux-x86_64": "linux-x86_64",
+          }
 
-to_keep = []
-to_delete = []
-for key, items in sorted(groups.items()):
-    items.sort(key=lambda x: x[0])
-    keep_name = items[-1][1]
-    to_keep.append((key, keep_name))
-    for _, old_name in items[:-1]:
-        to_delete.append((key, old_name))
+          VER_RE = re.compile(r"^(?P<addon>.+?)-(?P<ver>\d+(?:[._-]\d+)*(?:[a-zA-Z0-9._-]*))$")
 
-print(f"Repo: {repo} | Release: {tag} | Totale: {len(assets)} | Da tenere: {len(to_keep)} | Da rimuovere: {len(to_delete)}")
-for key, keep_name in to_keep:
-    print(f"  [KEEP] ({key}) {keep_name}")
-for key, old_name in to_delete:
-    print(f"  [DEL]  ({key}) {old_name}")
-    if not dry_run:
-        subprocess.run(["gh", "release", "delete-asset", tag, old_name, "--repo", repo, "--yes"], check=True)
-PY
-EOF
+          def split_asset(name: str):
+              base = name[:-4] if name.lower().endswith(".zip") else name
+              plat_norm = None
+              core = base
+              if "+" in base:
+                  core, plat = base.rsplit("+", 1)
+                  plat_norm = ALIASES.get(plat.lower(), plat.lower())
+
+              m = VER_RE.match(core)
+              if m:
+                  addon = m.group("addon")
+                  ver = m.group("ver")
+              else:
+                  addon = core
+                  ver = ""
+
+              key = f"{addon}+{plat_norm}" if plat_norm else addon
+              return key, ver
+
+          def ver_key(ver: str):
+              tokens = [t for t in re.split(r"[.+_-]", ver.lower()) if t]
+              # Normalizza pre-release (rc/a/b) sotto le release finali
+              norm = []
+              for t in tokens:
+                  if t.isdigit():
+                      norm.append((1, int(t), ""))
+                  else:
+                      m = re.match(r"^([a-z]+)(\d*)$", t)
+                      if m:
+                          tag_txt, num = m.group(1), m.group(2)
+                          rank = 0 if tag_txt in ("alpha", "a", "beta", "b", "rc", "pre", "dev") else 1
+                          norm.append((rank, int(num) if num else 0, tag_txt))
+                      else:
+                          norm.append((0, 0, t))
+              return tuple(norm)
+
+          groups = {}
+          for name in assets:
+              key, ver = split_asset(name)
+              groups.setdefault(key, []).append((ver_key(ver), name))
+
+          to_keep = []
+          to_delete = []
+          for key, items in sorted(groups.items()):
+              items.sort(key=lambda x: (x[0], x[1]))
+              keep_name = items[-1][1]
+              to_keep.append((key, keep_name))
+              for _, old_name in items[:-1]:
+                  to_delete.append((key, old_name))
+
+          print(f"Repo: {repo} | Release: {tag} | Totale: {len(assets)} | Da tenere: {len(to_keep)} | Da rimuovere: {len(to_delete)} | DRY_RUN={int(dry_run)}")
+          for key, keep_name in to_keep:
+              print(f"  [KEEP] ({key}) {keep_name}")
+          for key, old_name in to_delete:
+              print(f"  [DEL]  ({key}) {old_name}")
+              if not dry_run:
+                  subprocess.run(
+                      ["gh", "release", "delete-asset", tag, old_name, "--repo", repo, "--yes"],
+                      check=True,
+                  )
+          PY
