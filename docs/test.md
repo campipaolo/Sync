@@ -1,3 +1,14 @@
+<div class="downloads">
+  <a href="https://github.com/campipaolo/Sync/releases/download/files/MandraKodi.zip" download>
+    Scarica MandraKodi.zip
+  </a>
+
+  <a href="https://github.com/campipaolo/Sync/actions/workflows/estrai-mandrakodi.yml" target="_blank" rel="noopener">
+    Apri Action su GitHub
+  </a>
+</div>
+
+
 # Kodi non si avvia: cosa fare?
 
 !!! tip "A cosa serve questa guida"
