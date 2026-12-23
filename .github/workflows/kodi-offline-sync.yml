@@ -31,6 +31,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          rm -rf dist site
           mkdir -p dist/zips site/kodi-offline
 
           python3 - <<'PY'
@@ -38,7 +39,6 @@ jobs:
           import os
           import re
           import urllib.request
-          from packaging.version import Version, InvalidVersion
 
           BASE = "https://mirrors.mit.edu/kodi/addons/omega/"
           ADDONS = [
@@ -76,19 +76,27 @@ jobs:
           def parse_ver(filename: str):
               m = re.search(r"-(\d+(?:\.\d+)+[a-zA-Z0-9._-]*)\.zip$", filename)
               if not m:
-                  return (Version("0"), filename)
-              raw = m.group(1)
-              try:
-                  return (Version(raw), filename)
-              except InvalidVersion:
-                  return (Version("0"), filename)
+                  return ((0,), filename)
+              tokens = re.findall(r"\d+|[a-zA-Z]+", m.group(1))
+              key = []
+              for t in tokens:
+                  if t.isdigit():
+                      key.append((1, int(t), ""))
+                  else:
+                      low = t.lower()
+                      rank = 0 if low in ("a", "alpha", "b", "beta", "rc", "dev") else 1
+                      key.append((rank, 0, low))
+              return (tuple(key), filename)
 
           manifest = []
           for addon in ADDONS:
               addon_url = f"{BASE}{addon}/"
               listing = fetch_text(addon_url)
               hrefs = re.findall(r'href=["\']([^"\']+\.zip)["\']', listing, flags=re.I)
-              zips = sorted(set(html.unescape(h.split("/")[-1]) for h in hrefs), key=parse_ver)
+              zips = sorted(
+                  set(html.unescape(h.split("/")[-1]) for h in hrefs),
+                  key=parse_ver,
+              )
               if not zips:
                   raise RuntimeError(f"Nessun .zip trovato per {addon} su {addon_url}")
               latest = zips[-1]
@@ -123,20 +131,24 @@ jobs:
               f.write("\n".join(lines))
           PY
 
-      - name: Upload latest zips to existing Release Kodi_Offline
+      - name: Upload latest zips to Release Kodi_Offline
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
           TAG="Kodi_Offline"
 
-          # Rimuove eventuali asset .zip precedenti così restano solo le ultime versioni
-          gh release view "$TAG" --json assets --jq '.assets[].name' \
-            | grep -E '\.zip$' \
-            | while read -r asset; do
-                gh release delete-asset "$TAG" "$asset" --yes
-              done || true
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --notes "Kodi Omega offline dependencies"
+          else
+            gh release view "$TAG" --json assets --jq '.assets[].name' \
+              | grep -E '\.zip$' \
+              | while read -r asset; do
+                  gh release delete-asset "$TAG" "$asset" --yes
+                done || true
+          fi
 
           gh release upload "$TAG" dist/zips/*.zip --clobber
 
