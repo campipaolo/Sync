@@ -1,3 +1,25 @@
+name: Mirror Kodi Omega Addons
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Fetch latest add-ons and detect changes
         id: sync
         env:
@@ -54,116 +76,3 @@
           def fetch_dirs(url: str) -> dict[str, str]:
               req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
               with urllib.request.urlopen(req, timeout=30) as resp:
-                  html = resp.read().decode("utf-8", errors="replace")
-              parser = LinkParser()
-              parser.feed(html)
-              found = {}
-              for href in parser.hrefs:
-                  full = urljoin(url, href)
-                  path = urlparse(full).path.rstrip("/")
-                  name = path.split("/")[-1]
-                  if name and not name.startswith("?"):
-                      found[name] = full + "/"
-              return found
-
-          def fetch_zips(folder_url: str) -> list[tuple[str, str]]:
-              req = urllib.request.Request(folder_url, headers={"User-Agent": "Mozilla/5.0"})
-              with urllib.request.urlopen(req, timeout=30) as resp:
-                  html = resp.read().decode("utf-8", errors="replace")
-              parser = LinkParser()
-              parser.feed(html)
-              out = []
-              for href in parser.hrefs:
-                  full = urljoin(folder_url, href)
-                  name = urlparse(full).path.split("/")[-1]
-                  if name.endswith(".zip"):
-                      out.append((name, full))
-              return out
-
-          def version_key(filename: str):
-              m = re.search(r"-([0-9]+(?:\.[0-9]+)+(?:\+[^.]+)?)\.zip$", filename)
-              if not m:
-                  return (0, filename)
-              parts = [int(x) for x in re.findall(r"\d+", m.group(1))]
-              return (1, parts, filename)
-
-          out_dir = Path("dist")
-          out_dir.mkdir(exist_ok=True)
-
-          dirs = fetch_dirs(BASE_URL)
-          print(f"Cartelle trovate su root: {len(dirs)}")
-
-          manifest = []
-          for idx, (addon_id, is_binary) in enumerate(ADDONS, start=1):
-              prefix = f"{idx:02d}"
-              targets = []
-
-              if is_binary:
-                  matched = [
-                      (name, url)
-                      for name, url in sorted(dirs.items())
-                      if name.startswith(addon_id) and any(p in name.lower() for p in PLATFORM_PATTERNS)
-                  ]
-                  print(f"[{prefix}] {addon_id} (binario): {[n for n, _ in matched]}")
-                  for name, url in matched:
-                      zips = fetch_zips(url)
-                      if zips:
-                          fname, furl = sorted(zips, key=lambda x: version_key(x[0]))[-1]
-                          plat = name.split("+", 1)[1] if "+" in name else name
-                          targets.append((plat, furl, fname))
-              else:
-                  url = dirs.get(addon_id)
-                  if url:
-                      zips = fetch_zips(url)
-                      if zips:
-                          fname, furl = sorted(zips, key=lambda x: version_key(x[0]))[-1]
-                          targets.append((None, furl, fname))
-                  print(f"[{prefix}] {addon_id}: {len(targets)} file")
-
-              for plat, furl, fname in targets:
-                  out_name = f"{prefix}_{plat}_{fname}" if plat else f"{prefix}_{fname}"
-                  dest = out_dir / out_name
-                  req = urllib.request.Request(furl, headers={"User-Agent": "Mozilla/5.0"})
-                  with urllib.request.urlopen(req, timeout=60) as resp:
-                      dest.write_bytes(resp.read())
-                  digest = hashlib.sha256(dest.read_bytes()).hexdigest()
-                  manifest.append({
-                      "order": idx,
-                      "addon_id": addon_id,
-                      "platform": plat or "noarch",
-                      "source_file": fname,
-                      "asset_name": out_name,
-                      "sha256": digest,
-                      "url": furl,
-                  })
-
-          manifest_path = out_dir / "manifest.json"
-          manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-
-          current_sig = hashlib.sha256(
-              "\n".join(f"{m['asset_name']}:{m['sha256']}" for m in manifest).encode()
-          ).hexdigest()
-
-          prev_sig = ""
-          try:
-              prev_manifest_raw = subprocess.check_output(
-                  ["gh", "release", "download", "--repo", os.environ["REPO"], "--pattern", "manifest.json", "-O", "-"],
-                  stderr=subprocess.DEVNULL,
-                  text=True,
-              )
-              prev_items = json.loads(prev_manifest_raw)
-              prev_sig = hashlib.sha256(
-                  "\n".join(f"{m['asset_name']}:{m['sha256']}" for m in prev_items).encode()
-              ).hexdigest()
-          except subprocess.CalledProcessError:
-              pass
-
-          changed = (len(manifest) > 0) and (current_sig != prev_sig)
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"changed={'true' if changed else 'false'}\n")
-              f.write(f"sig={current_sig[:12]}\n")
-              f.write(f"count={len(manifest)}\n")
-          EOF
-
-      - name: Create GitHub Release
-        if: steps.sync.outputs.changed == 'true' && steps.sync.outputs.count != '0'
