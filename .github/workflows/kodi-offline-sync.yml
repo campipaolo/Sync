@@ -76,7 +76,7 @@ jobs:
           def parse_ver(filename: str):
               m = re.search(r"-(\d+(?:\.\d+)+[a-zA-Z0-9._-]*)\.zip$", filename)
               if not m:
-                  return ((0,), filename)
+                  return ((), filename)
               tokens = re.findall(r"\d+|[a-zA-Z]+", m.group(1))
               key = []
               for t in tokens:
@@ -103,60 +103,3 @@ jobs:
               zip_url = f"{addon_url}{latest}"
               out_path = os.path.join("dist/zips", latest)
               print(f"Downloading {addon}: {latest}")
-              urllib.request.urlretrieve(zip_url, out_path)
-              manifest.append((addon, latest, zip_url))
-
-          with open("dist/manifest.txt", "w", encoding="utf-8") as f:
-              for addon, latest, url in manifest:
-                  f.write(f"- `{addon}`: `{latest}` ({url})\n")
-          PY
-
-      - name: Prepare GitHub Pages directory listing
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp dist/zips/*.zip site/kodi-offline/
-          python3 - <<'PY'
-          import glob, os
-
-          files = sorted(os.path.basename(p) for p in glob.glob("site/kodi-offline/*.zip"))
-          lines = [
-              "<!doctype html><html><head><meta charset='utf-8'><title>Kodi Offline</title></head><body>",
-              "<h1>Kodi Offline Dependencies</h1><ul>",
-          ]
-          for name in files:
-              lines.append(f'<li><a href="{name}">{name}</a></li>')
-          lines.append("</ul></body></html>")
-          with open("site/kodi-offline/index.html", "w", encoding="utf-8") as f:
-              f.write("\n".join(lines))
-          PY
-
-      - name: Upload latest zips to Release Kodi_Offline
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="Kodi_Offline"
-
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "$TAG" --notes "Kodi Omega offline dependencies"
-          else
-            gh release view "$TAG" --json assets --jq '.assets[].name' \
-              | grep -E '\.zip$' \
-              | while read -r asset; do
-                  gh release delete-asset "$TAG" "$asset" --yes
-                done || true
-          fi
-
-          gh release upload "$TAG" dist/zips/*.zip --clobber
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
