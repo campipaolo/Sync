@@ -1,0 +1,150 @@
+name: Kodi Offline Dependencies & Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1" # Ogni lunedì alle 04:00 UTC
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: kodi-offline-sync
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest dependency zips from MIT mirror
+        id: fetch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/zips site/kodi-offline
+
+          python3 - <<'PY'
+          import html
+          import os
+          import re
+          import urllib.request
+          from packaging.version import Version, InvalidVersion
+
+          BASE = "https://mirrors.mit.edu/kodi/addons/omega/"
+          ADDONS = [
+              "resource.language.it_it",
+              "script.module.certifi",
+              "script.module.chardet",
+              "script.module.idna",
+              "script.module.urllib3",
+              "script.module.requests",
+              "script.module.soupsieve",
+              "script.module.beautifulsoup4",
+              "script.module.kodi-six",
+              "script.module.six",
+              "script.module.dateutil",
+              "script.module.pytz",
+              "script.module.pyxbmct",
+              "inputstream.adaptive+android-armv7",
+              "inputstream.adaptive+android-aarch64",
+              "inputstream.adaptive+osx-x86_64",
+              "inputstream.adaptive+osx-arm64",
+              "inputstream.adaptive+windows-x86_64",
+              "inputstream.ffmpegdirect+android-armv7",
+              "inputstream.ffmpegdirect+android-aarch64",
+              "inputstream.ffmpegdirect+osx-x86_64",
+              "inputstream.ffmpegdirect+osx-arm64",
+              "inputstream.ffmpegdirect+windows-x86_64",
+              "plugin.video.youtube",
+          ]
+
+          def fetch_text(url: str) -> str:
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return r.read().decode("utf-8", errors="replace")
+
+          def parse_ver(filename: str):
+              m = re.search(r"-(\d+(?:\.\d+)+[a-zA-Z0-9._-]*)\.zip$", filename)
+              if not m:
+                  return (Version("0"), filename)
+              raw = m.group(1)
+              try:
+                  return (Version(raw), filename)
+              except InvalidVersion:
+                  return (Version("0"), filename)
+
+          manifest = []
+          for addon in ADDONS:
+              addon_url = f"{BASE}{addon}/"
+              listing = fetch_text(addon_url)
+              hrefs = re.findall(r'href=["\']([^"\']+\.zip)["\']', listing, flags=re.I)
+              zips = sorted(set(html.unescape(h.split("/")[-1]) for h in hrefs), key=parse_ver)
+              if not zips:
+                  raise RuntimeError(f"Nessun .zip trovato per {addon} su {addon_url}")
+              latest = zips[-1]
+              zip_url = f"{addon_url}{latest}"
+              out_path = os.path.join("dist/zips", latest)
+              print(f"Downloading {addon}: {latest}")
+              urllib.request.urlretrieve(zip_url, out_path)
+              manifest.append((addon, latest, zip_url))
+
+          with open("dist/manifest.txt", "w", encoding="utf-8") as f:
+              for addon, latest, url in manifest:
+                  f.write(f"- `{addon}`: `{latest}` ({url})\n")
+          PY
+
+      - name: Prepare GitHub Pages directory listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp dist/zips/*.zip site/kodi-offline/
+          python3 - <<'PY'
+          import glob, os
+
+          files = sorted(os.path.basename(p) for p in glob.glob("site/kodi-offline/*.zip"))
+          lines = [
+              "<!doctype html><html><head><meta charset='utf-8'><title>Kodi Offline</title></head><body>",
+              "<h1>Kodi Offline Dependencies</h1><ul>",
+          ]
+          for name in files:
+              lines.append(f'<li><a href="{name}">{name}</a></li>')
+          lines.append("</ul></body></html>")
+          with open("site/kodi-offline/index.html", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines))
+          PY
+
+      - name: Upload latest zips to existing Release Kodi_Offline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="Kodi_Offline"
+
+          # Rimuove eventuali asset .zip precedenti così restano solo le ultime versioni
+          gh release view "$TAG" --json assets --jq '.assets[].name' \
+            | grep -E '\.zip$' \
+            | while read -r asset; do
+                gh release delete-asset "$TAG" "$asset" --yes
+              done || true
+
+          gh release upload "$TAG" dist/zips/*.zip --clobber
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
